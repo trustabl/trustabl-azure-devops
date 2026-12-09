@@ -60,7 +60,7 @@ const clampScore = (x: number): number => (x < 0 ? 0 : x > 100 ? 100 : x);
 // 'latest' so a new release cannot change a pipeline's results until this pin is
 // bumped (engine-bump.yml opens that pull request). Keep it equal to the
 // `version` defaultValue in task.json.
-const DEFAULT_VERSION = 'v0.1.17';
+const DEFAULT_VERSION = 'v0.1.18';
 
 // checksums.txt is `<sha256>  <filename>` (sha256sum format). Returns the
 // lowercase digest listed for exactly `asset`, or '' when it is not listed.

@@ -48,9 +48,9 @@
       "name": "version",
       "type": "string",
       "label": "trustabl version",
-      "defaultValue": "v0.1.17",
+      "defaultValue": "v0.1.18",
       "required": false,
-      "helpMarkDown": "trustabl release to run: an exact tag (e.g. v0.1.17), or 'latest' for the newest release at run time. The binary is sha256-verified against the release checksums.txt."
+      "helpMarkDown": "trustabl release to run: an exact tag (e.g. v0.1.18), or 'latest' for the newest release at run time. The binary is sha256-verified against the release checksums.txt."
     },
     {
       "name": "detectors",

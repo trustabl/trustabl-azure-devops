@@ -57,7 +57,7 @@ steps:
     name: trustabl                        # ref name → read outputs as $(trustabl.<var>)
     inputs:
       target: $(Build.SourcesDirectory)   # path or GitHub URL to scan
-      version: v0.1.17                    # exact trustabl release, or 'latest' for the newest
+      version: v0.1.18                    # exact trustabl release, or 'latest' for the newest
       detectors: ''                       # subset: claude_sdk,openai_sdk,google_adk — empty = all
       strict: false                       # --strict: fail on ANY finding, regardless of severity
       riskScoreThreshold: '0'             # fail when risk (100 - readiness) >= N (1-100); 0 = off
@@ -128,7 +128,7 @@ scan/gate results are unaffected.
 | Name | Default | Description |
 |---|---|---|
 | `target` | `$(Build.SourcesDirectory)` | Path or GitHub URL to scan. |
-| `version` | `v0.1.17` | trustabl release to run: an exact tag, or `latest` for the newest release at run time. See [Engine version](#engine-version). |
+| `version` | `v0.1.18` | trustabl release to run: an exact tag, or `latest` for the newest release at run time. See [Engine version](#engine-version). |
 | `detectors` | _(all)_ | Comma-separated subset: `claude_sdk,openai_sdk,google_adk`. |
 | `strict` | `false` | Pass `--strict` (fail on any finding). |
 | `riskScoreThreshold` | `0` | Fail when `risk >= N` (1-100). `0` disables. |
@@ -148,7 +148,7 @@ scan/gate results are unaffected.
 
 ## Engine version
 
-By default the task runs one exact trustabl release, `v0.1.17`, and checks its
+By default the task runs one exact trustabl release, `v0.1.18`, and checks its
 sha256 against that release's `checksums.txt` before running it. A new trustabl
 release does not change your results until a new version of this extension moves
 the pin.
