@@ -57,7 +57,7 @@ steps:
     name: trustabl                        # ref name → read outputs as $(trustabl.<var>)
     inputs:
       target: $(Build.SourcesDirectory)   # path or GitHub URL to scan
-      version: v0.1.18                    # exact trustabl release, or 'latest' for the newest
+      version: latest                     # default: newest release at run time; or an exact tag like v0.1.18 to pin
       detectors: ''                       # subset: claude_sdk,openai_sdk,google_adk — empty = all
       strict: false                       # --strict: fail on ANY finding, regardless of severity
       riskScoreThreshold: '0'             # fail when risk (100 - readiness) >= N (1-100); 0 = off
@@ -128,7 +128,7 @@ scan/gate results are unaffected.
 | Name | Default | Description |
 |---|---|---|
 | `target` | `$(Build.SourcesDirectory)` | Path or GitHub URL to scan. |
-| `version` | `v0.1.18` | trustabl release to run: an exact tag, or `latest` for the newest release at run time. See [Engine version](#engine-version). |
+| `version` | `latest` | trustabl release to run: `latest` (the newest release, resolved at run time) or an exact tag such as `v0.1.18` to pin. See [Engine version](#engine-version). |
 | `detectors` | _(all)_ | Comma-separated subset: `claude_sdk,openai_sdk,google_adk`. |
 | `strict` | `false` | Pass `--strict` (fail on any finding). |
 | `riskScoreThreshold` | `0` | Fail when `risk >= N` (1-100). `0` disables. |
@@ -148,17 +148,20 @@ scan/gate results are unaffected.
 
 ## Engine version
 
-By default the task runs one exact trustabl release, `v0.1.18`, and checks its
-sha256 against that release's `checksums.txt` before running it. A new trustabl
-release does not change your results until a new version of this extension moves
-the pin.
+By default (`version: latest`) the task runs the newest trustabl release,
+resolved at run time, so your pipelines pick up new releases automatically. The
+resolved version is printed in the task log (`Resolved latest trustabl release: ...`).
+The newest release is found through the github.com `releases/latest` redirect,
+which has no API rate limit and skips prereleases; if that fails the task falls
+back to the GitHub API, and fails with a clear message if both fail. The download
+is always checked against that release's `checksums.txt` sha256 before it runs.
 
-- Keep the default: leave `version` unset.
-- Always run the newest release: `version: latest` (the default before the pin).
-- Run a specific release: `version: v0.1.15`.
+- Follow the newest release: leave `version` unset (or set `version: latest`).
+- Pin a specific release: set `version: v0.1.18` (an exact tag).
 
 Classic (designer) pipelines store each input's value when the task is added, so
-a task added with the old default keeps `latest` until you change the field.
+a task added before 0.4.0 keeps the value it was added with (for example
+`v0.1.18`) until you change the field.
 
 ## Output variables
 
