@@ -14,8 +14,6 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   pin moves only in a reviewed pull request and a new extension version. To keep
   the old behaviour, set `version: latest`; any explicit `version` keeps working
   as before.
-- The default trustabl release moves to `v0.1.18` (was `v0.1.17`). This reaches
-  users with the next extension version.
 
 ### Security
 
@@ -28,6 +26,12 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `engine-bump` workflow (weekly and on demand): opens a pull request that moves
   the default pin when a newer trustabl release exists. It never merges.
 
+
+## [0.3.2] — 2026-12-12
+
+### Changed
+
+- The default trustabl release moves to `v0.1.18` (was `v0.1.17`).
 
 ## [0.2.0] — 2026-06-15
 
