@@ -7,24 +7,26 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+
+## [0.4.0] — 2026-12-12
+
 ### Changed
 
-- **The `version` input now defaults to trustabl `v0.1.16` instead of `latest`.**
-  A new trustabl release no longer changes a pipeline's results on its own; the
-  pin moves only in a reviewed pull request and a new extension version. To keep
-  the old behaviour, set `version: latest`; any explicit `version` keeps working
-  as before.
+- **The `version` input now defaults to `latest`** (was a fixed trustabl pin), so
+  pipelines pick up new trustabl releases automatically. To hold a release, set
+  `version` to an exact tag such as `v0.1.18`; explicit versions work as before.
+  Classic (designer) pipelines keep the value they were added with until the
+  field is changed. The download is still sha256-verified against the release
+  `checksums.txt`.
+- `latest` is resolved through the github.com `releases/latest` redirect instead
+  of the GitHub REST API, so busy agent pools no longer hit the 60-requests-an-hour
+  unauthenticated limit. It still skips prereleases. If the redirect fails the
+  task falls back to the API, and fails with a clear message if both fail. The
+  resolved version is printed in the task log.
 
-### Security
+### Removed
 
-- **The downloaded binary is now sha256-verified** against the release
-  `checksums.txt` before it runs. The task fails if `checksums.txt` cannot be
-  fetched, does not list the asset, or lists a different digest.
-
-### Added
-
-- `engine-bump` workflow (weekly and on demand): opens a pull request that moves
-  the default pin when a newer trustabl release exists. It never merges.
+- The `engine-bump` workflow: there is no default pin to move any more.
 
 
 ## [0.3.2] — 2026-12-12

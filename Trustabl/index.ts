@@ -55,12 +55,19 @@ function projected(readiness: Readiness[], findings: Finding[], rm: string[]): n
 const p100 = (x: number): number => Math.floor(x * 100 + 0.5);
 const clampScore = (x: number): number => (x < 0 ? 0 : x > 100 ? 100 : x);
 
-// ---- release pin + checksum verification ----
-// The trustabl release used when the `version` input is empty. Pinned rather than
-// 'latest' so a new release cannot change a pipeline's results until this pin is
-// bumped (engine-bump.yml opens that pull request). Keep it equal to the
-// `version` defaultValue in task.json.
-const DEFAULT_VERSION = 'v0.1.18';
+// ---- release resolution + checksum verification ----
+// The trustabl release used when the `version` input is empty. 'latest' is
+// resolved at run time, so pipelines pick up new releases without a new
+// extension version. Keep it equal to the `version` defaultValue in task.json.
+const DEFAULT_VERSION = 'latest';
+
+// The github.com /releases/latest URL redirects to /releases/tag/<tag> and skips
+// prereleases. Returns the tag from the final URL, or '' when it is not a tag URL
+// or the tag is not a plain release name.
+function tagFromReleaseUrl(url: string): string {
+  const m = url.trim().match(/\/releases\/tag\/([^/?#]+)$/);
+  return m && /^[0-9A-Za-z][0-9A-Za-z._-]*$/.test(m[1]) ? m[1] : '';
+}
 
 // checksums.txt is `<sha256>  <filename>` (sha256sum format). Returns the
 // lowercase digest listed for exactly `asset`, or '' when it is not listed.
@@ -159,15 +166,25 @@ async function run(): Promise<void> {
     // ---- resolve version ----
     let ver = version;
     if (ver === 'latest') {
-      const api = capture('curl', ['-sSL', ...authHeader, 'https://api.github.com/repos/trustabl/agent-reliability-analyzer/releases/latest']);
-      try { ver = JSON.parse(api.stdout).tag_name; } catch { ver = ''; }
+      // Follow the github.com redirect rather than call the REST API: the API
+      // allows 60 unauthenticated requests an hour per IP, which a busy agent
+      // pool exhausts. No token is sent to github.com; it is for the API only.
+      const sink = path.join(tl.getVariable('Agent.TempDirectory') || os.tmpdir(), 'trustabl-latest.out');
+      const redirect = capture('curl', ['-sSIL', '--max-time', '30', '-o', sink, '-w', '%{url_effective}', 'https://github.com/trustabl/agent-reliability-analyzer/releases/latest']);
+      ver = redirect.code === 0 ? tagFromReleaseUrl(redirect.stdout) : '';
       if (!ver) {
-        tl.setResult(tl.TaskResult.Failed, "Could not resolve trustabl version. Pin 'version' to a tag, or set a GitHub token.");
+        console.log('Could not read the latest trustabl release from github.com; trying the GitHub API.');
+        const api = capture('curl', ['-sSL', ...authHeader, 'https://api.github.com/repos/trustabl/agent-reliability-analyzer/releases/latest']);
+        try { ver = JSON.parse(api.stdout).tag_name || ''; } catch { ver = ''; }
+      }
+      if (!ver) {
+        tl.setResult(tl.TaskResult.Failed, "Could not resolve the latest trustabl release (tried the github.com redirect and the GitHub API). Set 'version' to an exact tag such as v0.1.18, or set a GitHub token.");
         return;
       }
+      console.log(`Resolved latest trustabl release: ${ver}`);
     }
     const vnum = ver.replace(/^v/, '');
-    tl.debug(`trustabl version: ${ver}`);
+    console.log(`trustabl version: ${ver}`);
 
     // ---- detect OS/arch, install binary ----
     const osName = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'darwin' : 'linux';

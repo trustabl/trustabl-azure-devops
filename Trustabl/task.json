@@ -9,8 +9,8 @@
   "author": "Trustabl",
   "version": {
     "Major": 0,
-    "Minor": 3,
-    "Patch": 2
+    "Minor": 4,
+    "Patch": 0
   },
   "instanceNameFormat": "Trustabl $(target)",
   "groups": [
@@ -48,9 +48,9 @@
       "name": "version",
       "type": "string",
       "label": "trustabl version",
-      "defaultValue": "v0.1.18",
+      "defaultValue": "latest",
       "required": false,
-      "helpMarkDown": "trustabl release to run: an exact tag (e.g. v0.1.18), or 'latest' for the newest release at run time. The binary is sha256-verified against the release checksums.txt."
+      "helpMarkDown": "trustabl release to run. Default 'latest' runs the newest release, resolved at run time (so new releases are picked up automatically). Set an exact tag (e.g. v0.1.18) to pin one. The binary is sha256-verified against the release checksums.txt."
     },
     {
       "name": "detectors",
